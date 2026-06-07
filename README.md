@@ -88,20 +88,7 @@ The final analytical notebook translates all findings into a concrete, database-
 
 ## Database Schema
 
-```
-employee ──────────┐
-                   │ assigned_employee_id
-location ──────────┤
-    │ location_id  │
-    └──── visits ──┘
-              │ source_id
-              ├──── water_source
-              ├──── water_quality
-              └──── well_pollution (source_id)
-
-auditor_report (location_id → visits.location_id)
-global_water_access (reference — national/global benchmarks)
-```
+![ERD — md_water_services](./part%203/md_water_service_ERD.png)
 
 ---
 
