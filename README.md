@@ -1,6 +1,6 @@
 # Maji Ndogo Water Crisis — SQL Analysis Project
 
-A data-driven investigation into the water access crisis in the fictional nation of Maji Ndogo. Across four analytical notebooks, raw survey data is cleaned, audited, and transformed into an actionable infrastructure improvement plan covering five provinces and 25+ towns.
+A data-driven investigation into the water access crisis in the fictional nation of Maji Ndogo. The project runs in two phases: **Parts 1–4** use SQL and Python to clean, audit, and transform raw survey data into an actionable infrastructure improvement plan, and **Parts 5–6** turn those findings into interactive Power BI reports that communicate the crisis to government and funding stakeholders — covering five provinces and 25+ towns.
 
 ---
 
@@ -13,11 +13,11 @@ A data-driven investigation into the water access crisis in the fictional nation
 | Population covered | ~27.6 million people |
 | Provinces | 5 (Akatsi, Amanzi, Hawassa, Kilimani, Sokoto) |
 | Survey period | January 2021 – July 2023 (924 days) |
-| Tools | MySQL, Python, Jupyter, pandas, seaborn, matplotlib |
+| Tools | MySQL, Python, Jupyter, pandas, seaborn, matplotlib, Power BI |
 
 ---
 
-## Notebooks
+## Phase 1 — SQL & Python Notebooks
 
 ### Part 1 — [Water Crisis Survey Exploration](part%201/water_crisis_survey_exploration.ipynb)
 
@@ -86,6 +86,53 @@ The final analytical notebook translates all findings into a concrete, database-
 
 ---
 
+## Phase 2 — Power BI Reports
+
+With the analysis complete, the project pivots from *finding* the truth to *telling* it. President Aziza Naledi tasked the team with turning the survey findings into a clear, compelling report for national and local governments and funders. These two parts build that report in Power BI, adding a new dimension to the analysis: the **gender composition** of water queues (derived by Sanaa's team using machine learning on field photographs) and a decade of **water-source-related crime** data.
+
+### Part 5 — [Visualising Maji Ndogo's Past](part%205/Maji-Ndongo.pbix)
+
+A first Power BI report built on a single flattened table (`Md_summary.csv`), used to recreate the key SQL findings visually and explore the new gender data before committing to a full data model.
+
+**Data source:** `Md_summary.csv` (~60,000 rows, one table) — imported with data-type fixes for `percent_male`, `percent_female`, and `percent_child` (Power BI loads them as text by default).
+
+**Report pages and visuals:**
+
+| Page | Visuals |
+|---|---|
+| **National** | Pie chart of population by location type (rural vs. urban); clustered column of people served by water source type |
+| **Province** | Shape map of the five provinces (using `MD_Provinces.json` / `MD_Map.png`) shaded by water source distribution |
+| **Queue & Gender** | Average queue time by day of week; queue-time line chart by hour and day; average male/female/child queue composition per week; scatter of people served vs. average queue time |
+
+**New dimension:** Field photographs were analysed with machine learning to estimate the **percentage of men, women, and children** in each queue — surfacing the gender inequality embedded in water collection.
+
+---
+
+### Part 6 — [Moulding Data into Visual Stories](part%206/Maji_Ndongo_Report.pbix)
+
+The full stakeholder report. This part levels up from one flat table to a proper **multi-table data model** imported from an Excel workbook, then recreates and extends the visuals across four themed pages — culminating in the new crime analysis.
+
+**Data source:** `Md_water_services_data.xlsx` (multiple related tables: `location`, `visits`, `water_source`, `well_pollution`, `queue_composition`, `water_source_related_crime`).
+
+**Data modelling work:**
+- Fixed column headers on `location` via Power Query so relationships resolved automatically
+- Removed Sanaa's redundant identifier column from `queue_composition`
+- Connected `water_source_related_crime` to the model by linking its non-unique `loc_id` through a table with a **unique set of `location_id`s** — avoiding a problematic many-to-many relationship
+- Set all 1-to-many relationships to **single-directional filtering** to keep filter behaviour predictable
+
+**Report pages and visuals:**
+
+| Page | Visuals |
+|---|---|
+| **National** | Province shape map by people served; population pie (rural/urban); treemap and clustered column of water source types; water-source breakdown by town |
+| **Queue** | Queue traffic line chart by hour and day; average queue time by day; gender queue-composition donut; total time in queue by province |
+| **Pollution** | Province shape map by pollution; donut of well results (clean vs. chemically/biologically contaminated) |
+| **Crime** | Crime counts by type; victim gender split; crime by hour of day; crime by day and type; crime by province |
+
+**New dimension:** A decade of `water_source_related_crime` records links long queues and water scarcity to incidents (harassment, assault, murder, and more) at or near water sources — disproportionately affecting women and girls.
+
+---
+
 ## Database Schema
 
 ![ERD — md_water_services](./part%203/md_water_service_ERD.png)
@@ -100,6 +147,7 @@ The final analytical notebook translates all findings into a concrete, database-
    pip install jupysql pymysql sqlalchemy pandas seaborn matplotlib
    ```
 3. Run notebooks in order — each part builds on the tables and views created by the previous one
+4. For the Power BI reports (Parts 5–6), open the `.pbix` files in [Power BI Desktop](https://powerbi.microsoft.com/desktop/). The data is bundled in the accompanying `Md_summary.csv` and `Md_water_services_data.xlsx` files; if you re-import, copy the data files locally first to avoid slow loads
 
 ---
 
@@ -112,3 +160,5 @@ The final analytical notebook translates all findings into a concrete, database-
 | Wells requiring filtration | Thousands (chemical + biological) |
 | Corrupt employees identified | 4 |
 | Engineer job records created | 25,398 |
+| Interactive Power BI reports | 2 (single-table + full data model) |
+| New analytical dimensions added | Queue gender composition; water-source-related crime |
